@@ -31,3 +31,12 @@ def test_build_sql_rejects_unknown_dish():
     with pytest.raises(ValueError):
         build_sql({}, [{"name": "X", "area": "Y", "known_for": ["pizza"],
                         "place": {"id": "p", "location": {"latitude": 17.4, "longitude": 78.4}}}])
+
+
+def test_build_sql_rejects_duplicate_places():
+    place = {"id": "same", "location": {"latitude": 17.36, "longitude": 78.47}}
+    with pytest.raises(ValueError, match="same place"):
+        build_sql({"haleem": []}, [
+            {"name": "Shah Ghouse", "area": "Tolichowki", "known_for": [], "place": place},
+            {"name": "Shah Ghouse", "area": "Charminar", "known_for": [], "place": place},
+        ])

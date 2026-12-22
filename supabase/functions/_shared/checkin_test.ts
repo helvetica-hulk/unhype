@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { type CheckInFacts, evaluateCheckIn, nameMatch } from "./checkin.ts";
+import { type CheckInFacts, evaluateCheckIn, merchantMatches, nameMatch } from "./checkin.ts";
 
 const now = new Date("2026-12-21T09:00:00Z");
 const base: CheckInFacts = {
@@ -55,4 +55,11 @@ Deno.test("daily limit", () => {
 Deno.test("name match ignores filler words", () => {
   assertEquals(nameMatch("Cafe Niloufer", "NILOUFER CAFE LAKDIKAPUL"), 1);
   assertEquals(nameMatch("Pista House", "Paradise Biryani") < 0.6, true);
+});
+
+Deno.test("one-word venue names need the full name", () => {
+  assertEquals(merchantMatches("Grand Hotel", "GRAND HOTEL ABIDS"), true);
+  assertEquals(merchantMatches("Grand Hotel", "Grand Bakery"), false);
+  assertEquals(merchantMatches("Cafe 555", "Hotel 555 Restaurant"), false);
+  assertEquals(merchantMatches("Cafe 555", "CAFE 555 MASAB TANK"), true);
 });

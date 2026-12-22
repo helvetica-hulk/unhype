@@ -50,13 +50,20 @@ jobs:
           deno-version: v2.x
       - run: deno fmt --check
       - run: deno lint
-      - run: deno check resolve-link/index.ts check-in/index.ts
+      - run: deno check --frozen resolve-link/index.ts check-in/index.ts
       - run: deno test _shared/
 
   database:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Postgres and apply all migrations
+        run: supabase db start
+      - name: Security tests (RLS, grants, check-in function)
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/privileges.sql
       - name: Every table has row-level security
         run: |
           created=$(grep -oiE 'create table public\.[a-z_]+' supabase/migrations/*.sql | awk -F. '{print $NF}' | sort -u)

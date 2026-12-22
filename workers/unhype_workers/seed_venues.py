@@ -61,13 +61,19 @@ def build_sql(dishes: dict[str, list[str]], venues: list[dict]) -> str:
             "on conflict (canonical_name) do update set aliases = excluded.aliases;"
         )
     lines.append("")
+    ids = [v["place"]["id"] for v in venues]
+    dupes = {i for i in ids if ids.count(i) > 1}
+    if dupes:
+        names = [f"{v['name']} ({v['area']})" for v in venues if v["place"]["id"] in dupes]
+        raise ValueError(f"Several seeds resolved to the same place: {', '.join(names)}")
     for v in venues:
         p = v["place"]
         lat, lng = float(p["location"]["latitude"]), float(p["location"]["longitude"])
         lines.append(
             "insert into public.venues (name, google_place_id, location, area) values "
             f"({q(v['name'])}, {q(p['id'])}, 'SRID=4326;POINT({lng} {lat})', {q(v['area'])}) "
-            "on conflict (google_place_id) do update set name = excluded.name, area = excluded.area;"
+            "on conflict (google_place_id) do update set name = excluded.name, area = excluded.area, "
+            "location = excluded.location;"
         )
         for dish in v.get("known_for", []):
             if dish not in dishes:

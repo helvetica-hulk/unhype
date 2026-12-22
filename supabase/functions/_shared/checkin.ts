@@ -46,6 +46,19 @@ export function nameMatch(venueName: string, merchant: string): number {
   return hit / v.size;
 }
 
+function squash(s: string): string {
+  return s.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+/**
+ * Multi-word names: 60% of the distinctive words must appear.
+ * One-word names ("Grand Hotel" -> "grand"): the full name must appear, to avoid generic matches.
+ */
+export function merchantMatches(venueName: string, merchant: string): boolean {
+  if (tokens(venueName).size >= 2) return nameMatch(venueName, merchant) >= 0.6;
+  return ` ${squash(merchant)} `.includes(` ${squash(venueName)} `);
+}
+
 export function evaluateCheckIn(f: CheckInFacts): CheckInResult {
   const reasons: string[] = [];
 
@@ -62,7 +75,7 @@ export function evaluateCheckIn(f: CheckInFacts): CheckInResult {
   }
 
   const gstinOk = !!f.venueGstin && !!f.receiptGstin && f.venueGstin === f.receiptGstin;
-  const nameOk = !!f.receiptMerchant && nameMatch(f.venueName, f.receiptMerchant) >= 0.6;
+  const nameOk = !!f.receiptMerchant && merchantMatches(f.venueName, f.receiptMerchant);
   if (!gstinOk && !nameOk) reasons.push("merchant_mismatch");
 
   if (f.visitsToday >= MAX_VISITS_PER_DAY) reasons.push("daily_limit_reached");
