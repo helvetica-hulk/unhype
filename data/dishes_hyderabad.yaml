@@ -1,0 +1,17 @@
+# Hyderabad dish list: canonical name -> aliases (English, Telugu, Hindi/Urdu spellings, common typos).
+# Used to find hyped dishes in captions, hashtags and transcripts. Extend freely.
+hyderabadi biryani: [biryani, biriyani, biryaani, dum biryani, kacchi biryani, "బిర్యానీ", "बिरयानी", "بریانی"]
+haleem: [haleem, haleem season, harees, "హలీం", "हलीम", "حلیم"]
+irani chai: [irani chai, irani tea, "ఇరానీ చాయ్", "ईरानी चाय"]
+osmania biscuit: [osmania biscuit, osmania biscuits, osmania]
+mandi: [mandi, chicken mandi, mutton mandi, "మండి", "मंडी"]
+double ka meetha: [double ka meetha, double ka mitha, shahi tukda]
+qubani ka meetha: [qubani ka meetha, khubani ka meetha, qubani]
+pathar ka gosht: [pathar ka gosht, patthar ka gosht]
+lukhmi: [lukhmi, lukmi]
+nihari: [nihari, paya nihari, "నిహారి", "निहारी"]
+mirchi ka salan: [mirchi ka salan, mirchi salan]
+bagara baingan: [bagara baingan, bagare baingan]
+kebab: [kebab, kabab, seekh kebab, shikampuri kebab, shami kebab]
+falooda: [falooda, faluda]
+pani puri: [pani puri, golgappa, gup chup]
