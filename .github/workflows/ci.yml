@@ -38,6 +38,21 @@ jobs:
       - run: ruff check .
       - run: pytest -q
 
+  functions:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno fmt --check
+      - run: deno lint
+      - run: deno check resolve-link/index.ts check-in/index.ts
+      - run: deno test _shared/
+
   database:
     runs-on: ubuntu-latest
     steps:

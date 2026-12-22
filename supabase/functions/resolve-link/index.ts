@@ -1,0 +1,72 @@
+// POST { url } -> the Hype Gap for the video's venue, or "pending" if we haven't analysed it yet.
+// Uses official APIs only (YouTube Data API videos.list = 1 quota unit). Never downloads media.
+
+import { parseVideoLink } from "../_shared/links.ts";
+import { callerId, json, serviceClient } from "../_shared/supabase.ts";
+
+async function youtubeMetadata(id: string) {
+  const key = Deno.env.get("YOUTUBE_API_KEY");
+  if (!key) return null;
+  const res = await fetch(
+    `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${id}&key=${key}`,
+  );
+  if (!res.ok) return null;
+  const item = (await res.json()).items?.[0];
+  if (!item) return null;
+  return {
+    caption: `${item.snippet.title}\n${item.snippet.description ?? ""}`.slice(0, 5000),
+    channel: item.snippet.channelTitle as string,
+    metrics: {
+      views: Number(item.statistics.viewCount ?? 0),
+      likes: Number(item.statistics.likeCount ?? 0),
+      comments: Number(item.statistics.commentCount ?? 0),
+    },
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!(await callerId(req))) return json({ error: "sign_in_required" }, 401);
+
+  let url: unknown;
+  try {
+    ({ url } = await req.json());
+  } catch {
+    return json({ error: "bad_json" }, 400);
+  }
+  const link = typeof url === "string" && url.length < 2048 ? parseVideoLink(url) : null;
+  if (!link) return json({ error: "unsupported_link" }, 400);
+
+  const db = serviceClient();
+  const { data: video } = await db
+    .from("videos")
+    .select("id, venue_id")
+    .eq("platform", link.platform)
+    .eq("external_id", link.externalId)
+    .maybeSingle();
+
+  if (video?.venue_id) {
+    // Count the ask as a demand signal, then return the cached verdict.
+    await db.from("signals").insert({ venue_id: video.venue_id, source: "in_app_asks", metric: "asks", value: 1 });
+    const [{ data: venue }, { data: dishes }] = await Promise.all([
+      db.from("venues").select("id, name, area").eq("id", video.venue_id).single(),
+      db.from("venue_dishes")
+        .select("hype_score, verified_score, verdict_count, hype_gap, dishes(canonical_name)")
+        .eq("venue_id", video.venue_id)
+        .order("hype_score", { ascending: false }),
+    ]);
+    return json({ status: "known", venue, dishes });
+  }
+
+  if (!video) {
+    const meta = link.platform === "youtube" ? await youtubeMetadata(link.externalId) : null;
+    await db.from("videos").insert({
+      platform: link.platform,
+      external_id: link.externalId,
+      url: link.canonicalUrl,
+      caption: meta?.caption ?? null,
+      metrics: meta?.metrics ?? {},
+    });
+  }
+  return json({ status: "pending", message: "Hype check queued. We'll ping you when the verdict is in." }, 202);
+});

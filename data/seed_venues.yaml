@@ -1,0 +1,26 @@
+# Hyderabad seed venues: candidates only. Ujjwal to confirm, fix and add more (target 50).
+# `known_for` must use canonical names from dishes_hyderabad.yaml.
+# Each entry is resolved to a Google place id with workers/unhype_workers/seed_venues.py.
+- {name: Paradise Biryani, area: Secunderabad, known_for: [hyderabadi biryani]}
+- {name: Bawarchi, area: RTC X Roads, known_for: [hyderabadi biryani]}
+- {name: Shah Ghouse, area: Tolichowki, known_for: [hyderabadi biryani, haleem]}
+- {name: Shah Ghouse, area: Charminar, known_for: [haleem, hyderabadi biryani]}
+- {name: Pista House, area: Charminar, known_for: [haleem]}
+- {name: Cafe Niloufer, area: Lakdikapul, known_for: [irani chai, osmania biscuit]}
+- {name: Nimrah Cafe and Bakery, area: Charminar, known_for: [irani chai, osmania biscuit]}
+- {name: Hotel Shadab, area: Ghansi Bazaar, known_for: [hyderabadi biryani, haleem]}
+- {name: Mehfil, area: Narayanguda, known_for: [hyderabadi biryani]}
+- {name: Cafe Bahar, area: Basheerbagh, known_for: [hyderabadi biryani]}
+- {name: Alpha Hotel, area: Secunderabad, known_for: [hyderabadi biryani, irani chai]}
+- {name: Grand Hotel, area: Abids, known_for: [hyderabadi biryani]}
+- {name: Sarvi, area: Banjara Hills, known_for: [haleem, kebab]}
+- {name: Hotel Nayaab, area: Nayapul, known_for: [nihari]}
+- {name: Gokul Chat, area: Koti, known_for: [pani puri]}
+- {name: Ram Ki Bandi, area: Nampally, known_for: [dosa]}
+- {name: Govind Dosa, area: Charminar, known_for: [dosa]}
+- {name: Karachi Bakery, area: Moazzam Jahi Market, known_for: [fruit biscuit]}
+- {name: Subhan Bakery, area: Nampally, known_for: [osmania biscuit]}
+- {name: Famous Ice Cream, area: Moazzam Jahi Market, known_for: [ice cream]}
+- {name: Jewel of Nizam, area: Masab Tank, known_for: [hyderabadi biryani]}
+- {name: Chutneys, area: Banjara Hills, known_for: [dosa]}
+- {name: Cafe 555, area: Masab Tank, known_for: [hyderabadi biryani, kebab]}
